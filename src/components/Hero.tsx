@@ -43,13 +43,6 @@ export default function Hero() {
           animate="visible"
           className="flex-1"
         >
-          <motion.p
-            variants={itemVariants}
-            className="text-muted-foreground text-sm tracking-wide uppercase mb-4"
-          >
-            {about.location[locale]}
-          </motion.p>
-
           <motion.h1
             variants={itemVariants}
             className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight mb-4 text-left"

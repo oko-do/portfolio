@@ -3,36 +3,40 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Dark theme portfolio with orange accent */
 :root {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.98 0 0);
-  --card: oklch(0.17 0 0);
-  --card-foreground: oklch(0.98 0 0);
-  --popover: oklch(0.17 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.7 0.18 45);
-  --primary-foreground: oklch(0.145 0 0);
-  --secondary: oklch(0.2 0 0);
-  --secondary-foreground: oklch(0.9 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.55 0 0);
-  --accent: oklch(0.7 0.18 45);
-  --accent-foreground: oklch(0.145 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  color-scheme: light;
+  --background: oklch(0.985 0.004 65);
+  --foreground: oklch(0.21 0.012 55);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.49 0.15 40);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0.01 65);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.95 0.008 65);
+  --muted-foreground: oklch(0.46 0.015 55);
+  --accent: oklch(0.93 0.035 55);
+  --accent-foreground: var(--primary);
+  --destructive: oklch(0.52 0.21 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.25 0 0);
-  --input: oklch(0.2 0 0);
-  --ring: oklch(0.7 0.18 45);
-  --chart-1: oklch(0.7 0.18 45);
+  --border: oklch(0.87 0.012 65);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.5rem;
+  --scrollbar-track: var(--muted);
+  --scrollbar-thumb: oklch(0.72 0.015 65);
+  --scrollbar-thumb-hover: oklch(0.62 0.015 65);
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.98 0 0);
   --card: oklch(0.17 0 0);
@@ -57,6 +61,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  --scrollbar-track: oklch(0.12 0 0);
+  --scrollbar-thumb: oklch(0.25 0 0);
+  --scrollbar-thumb-hover: oklch(0.35 0 0);
 }
 
 @theme inline {
@@ -110,23 +117,22 @@ html {
   color: var(--primary-foreground);
 }
 
-/* Custom scrollbar for dark theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: oklch(0.12 0 0);
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.25 0 0);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.35 0 0);
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Smooth transitions for interactive elements */

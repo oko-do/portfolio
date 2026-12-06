@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -65,26 +65,43 @@ export default function Header() {
           ))}
         </div>
 
-        {/* Right side */}
-        <div className="hidden md:flex items-center gap-4">
-          <LanguageSwitcher />
+        <div className="flex items-center gap-2 md:gap-4">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              const isDark = document.documentElement.classList.toggle("dark");
+              try {
+                localStorage.setItem("portfolio-theme", isDark ? "dark" : "light");
+              } catch {
+                // The toggle still works when storage is disabled.
+              }
+            }}
+          >
+            <Sun aria-hidden="true" className="hidden dark:block" />
+            <Moon aria-hidden="true" className="dark:hidden" />
+            <span className="sr-only hidden dark:block">{t("lightTheme")}</span>
+            <span className="sr-only dark:hidden">{t("darkTheme")}</span>
+          </Button>
+          <div className="hidden md:block">
+            <LanguageSwitcher />
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={common(mobileMenuOpen ? "closeMenu" : "openMenu")}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Button>
         </div>
-
-        {/* Mobile Menu Button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={common(mobileMenuOpen ? "closeMenu" : "openMenu")}
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
-        </Button>
       </nav>
 
       {/* Mobile Menu */}

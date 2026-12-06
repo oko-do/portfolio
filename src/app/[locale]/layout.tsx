@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import { routing } from "@/i18n/routing";
 
 import { Analytics } from "@vercel/analytics/next";
@@ -59,15 +60,31 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = (await import(`../../../messages/${locale}.json`)).default;
 
   return (
-    <html lang={locale} className="dark">
+    <html lang={locale} className="dark" suppressHydrationWarning>
+      <head>
+        <Script id="portfolio-theme" strategy="beforeInteractive">
+          {`
+            try {
+              if (localStorage.getItem("portfolio-theme") === "light") {
+                document.documentElement.classList.remove("dark");
+              }
+            } catch {}
+          `}
+        </Script>
+      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
       >
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `history.scrollRestoration="manual";document.addEventListener("contextmenu",function(e){if(e.target.tagName==="IMG")e.preventDefault()})`,
-          }}
-        />
+        <Script id="portfolio-browser-behavior" strategy="afterInteractive">
+          {`
+            history.scrollRestoration = "manual";
+            document.addEventListener("contextmenu", (event) => {
+              if (event.target instanceof HTMLImageElement) {
+                event.preventDefault();
+              }
+            });
+          `}
+        </Script>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Header />
           <main className="flex-1 pt-16">{children}</main>

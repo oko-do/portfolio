@@ -4,6 +4,9 @@
 	 viewBox="0 0 213.6072845 100" style="enable-background:new 0 0 213.6072845 100;" xml:space="preserve">
 <style type="text/css">
 	.st0{fill:#FFFFFF;}
+	@media (prefers-color-scheme: light) {
+		.st0{fill:#222222;}
+	}
 </style>
 <g id="Logo_Goethe">
 	<g id="Ícone">

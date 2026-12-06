@@ -5,7 +5,9 @@
     "work": "Work",
     "contacts": "Contact",
     "downloadCV": "Download CV",
-    "language": "Select language"
+    "language": "Select language",
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme"
   },
   "Hero": {
     "viewCases": "View Cases",
