@@ -34,6 +34,7 @@ export default function Experience() {
         <div className="space-y-0">
           {experience.map((job, index) => {
             const isOpen = openIndex === index;
+            const tasks = job.tasks[locale];
 
             return (
               <FadeIn key={`${job.company}-${index}`} delay={index * 0.05}>
@@ -44,8 +45,8 @@ export default function Experience() {
                     onClick={() => toggle(index)}
                     className="w-full text-left py-4 flex items-center justify-between gap-4 group cursor-pointer"
                   >
-                    <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-                      {!isOpen && (
+                    <div className="min-w-0 flex flex-col md:flex-row md:items-center md:gap-4">
+                      {(!isOpen || !job.logo) && (
                         <span className="text-foreground font-medium">
                           {job.company}
                         </span>
@@ -55,8 +56,8 @@ export default function Experience() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <span className="text-foreground text-sm whitespace-nowrap">
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="max-w-32 text-right text-foreground text-sm sm:max-w-none">
                         {job.roles[0].period[locale]}
                       </span>
                       <motion.svg
@@ -93,22 +94,29 @@ export default function Experience() {
                         <div className="pb-6 flex flex-col gap-3">
                           {/* Logo */}
                           {job.logo && (
-                            <img
-                              src={job.logo}
-                              alt={`${job.company} logo`}
-                              className="h-6 w-auto object-contain self-start"
-                            />
+                            <a
+                              href={job.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="self-start rounded-sm hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                              <img
+                                src={job.logo}
+                                alt={job.company}
+                                className="h-6 w-auto object-contain"
+                              />
+                            </a>
                           )}
 
                           {/* Description + tasks */}
-                          <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 md:gap-8">
+                          <div className={tasks.length > 0 ? "grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6 md:gap-8" : "max-w-2xl"}>
                             <p className="text-muted-foreground text-sm leading-relaxed">
                               {job.description[locale]}
                             </p>
 
-                            <div>
+                            {tasks.length > 0 && (
                               <ul className="space-y-2">
-                                {job.tasks[locale].map((task, i) => (
+                                {tasks.map((task, i) => (
                                   <li
                                     key={i}
                                     className="text-foreground text-sm leading-relaxed flex items-baseline gap-2"
@@ -118,7 +126,7 @@ export default function Experience() {
                                   </li>
                                 ))}
                               </ul>
-                            </div>
+                            )}
                           </div>
                         </div>
                       </motion.div>

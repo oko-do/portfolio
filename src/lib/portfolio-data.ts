@@ -9,6 +9,7 @@ export interface ExperienceRole {
 
 export interface Experience {
   company: string;
+  url: string;
   description: Localized<string>;
   roles: ExperienceRole[];
   tasks: Localized<string[]>;
@@ -24,7 +25,49 @@ export interface Tool {
 
 export const experience: Experience[] = [
   {
+    company: "Arenadata",
+    url: "https://arenadata.tech/ru",
+    logo: "/images/logos/arenadata.svg",
+    description: {
+      de: "Einheitliche Unternehmensdatenplattform, die Datenintegration, Speicherung und Verarbeitung mit Echtzeitanalysen, Datenqualität und Katalogisierung verbindet.",
+      en: "A unified enterprise data platform that brings together data integration, storage, and processing with real-time analytics, data quality, and cataloging.",
+      ru: "Единая платформа для работы с корпоративными данными: интеграция, хранение и обработка данных, аналитика в реальном времени, управление качеством и каталогизация.",
+    },
+    roles: [
+      {
+        role: {
+          de: "Senior Product Designer",
+          en: "Senior Product Designer",
+          ru: "Senior Product Designer",
+        },
+        period: { de: "2026 — heute", en: "2026 — present", ru: "2026 — настоящее время" },
+      },
+    ],
+    tasks: {
+      de: [
+        "Ich verantworte den gesamten Designprozess für drei Produkte: die Oberfläche für die Arbeit mit mehrdimensionalen Schlüssel-Wert-Daten in HBase, Smart Storage Manager (SSM) zur regelbasierten Optimierung der Datenspeicherung in HDFS anhand von Metadaten und Arenadata Streaming Control (ADS Control) zur Verwaltung mehrerer ADS-Cluster mit Kafka und Kafka Connect sowie zum Erstellen, Bearbeiten und Löschen von Kafka-Konnektoren.",
+        "Ich analysierte die bestehenden Produkte, gliederte die Anforderungen in konkrete Designaufgaben und konzipierte alle drei Oberflächen anhand der aktuellen Anforderungen und des Produktbacklogs neu, um UX und UI zu vereinheitlichen.",
+        "Ich entwickle eigenständig eine gemeinsame visuelle Sprache für die Produkte, erweitere das Designsystem und gestalte neue Farbthemen. Ich prüfe die Barrierefreiheit anhand der WCAG, identifiziere Bedienprobleme und verbessere bestehende Funktionen.",
+        "Ich erhebe Anforderungen, zerlege sie in umsetzbare Aufgaben, arbeite eng mit der Entwicklung zusammen und leite Demos und Designreviews.",
+      ],
+      en: [
+        "Own end-to-end design for three products: the HBase interface for working with multidimensional key-value data, Smart Storage Manager (SSM) for optimizing HDFS storage using metadata and user-defined policies, and Arenadata Streaming Control (ADS Control) for managing multiple ADS clusters running Kafka and Kafka Connect and for creating, editing, and deleting Kafka connectors.",
+        "Analyzed the existing products, broke the requirements down into design tasks, and redesigned all three interfaces around current requirements and the product backlog to unify UX and UI.",
+        "Define a shared visual language across the three products, extend the design system, and create new color themes. Run WCAG-based accessibility checks, identify usability pain points, and refine existing features.",
+        "Gather requirements, break work down into actionable tasks, collaborate with engineers, and lead demos and design reviews.",
+      ],
+      ru: [
+        "Веду полный цикл дизайна трёх продуктов: интерфейса HBase для работы с многомерными данными типа «ключ — значение», Smart Storage Manager (SSM) для оптимизации хранения в HDFS на основе метаданных и пользовательских политик, а также Arenadata Streaming Control (ADS Control) для управления несколькими кластерами ADS с Kafka и Kafka Connect и для создания, редактирования и удаления коннекторов Kafka.",
+        "Проанализировал существующие продукты, разложил требования на дизайн-задачи и заново спроектировал интерфейсы всех трёх продуктов на основе актуальных требований и бэклога, чтобы унифицировать UX и UI.",
+        "Самостоятельно формирую общий визуальный язык продуктов, развиваю дизайн-систему и создаю новые цветовые темы. Проверяю доступность по WCAG, выявляю проблемы в пользовательских сценариях и дорабатываю функции.",
+        "Собираю требования, декомпозирую задачи, взаимодействую с разработчиками и провожу демонстрации и дизайн-ревью.",
+      ],
+    },
+    current: true,
+  },
+  {
     company: "JustTrack",
+    url: "https://justtrack.io/",
     logo: "/images/logos/justtrack.svg",
     description: {
       de: "Plattform für Mobile Measurement und Marketingautomatisierung, die Attribution, Monetarisierungsanalysen und Kampagnenoptimierung vereint.",
@@ -38,7 +81,7 @@ export const experience: Experience[] = [
           en: "Senior Product Designer",
           ru: "Senior Product designer",
         },
-        period: { de: "2025 – 2026", en: "2025 – 2026", ru: "2025 – 2026" },
+        period: { de: "2025 — 2026", en: "2025 — 2026", ru: "2025 — 2026" },
       },
     ],
     tasks: {
@@ -62,10 +105,10 @@ export const experience: Experience[] = [
         "Проектировал концепты и прототипы с внедрением AI-инструментов в дизайн-пайплайн.",
       ],
     },
-    current: true,
   },
   {
     company: "Huawei",
+    url: "https://www.huawei.com/en/",
     logo: "/images/logos/huawei.svg",
     description: {
       de: "Technologieunternehmen mit Entwicklerwerkzeugen und Cloud-Infrastruktur.",
@@ -108,6 +151,7 @@ export const experience: Experience[] = [
   },
   {
     company: "EPAM",
+    url: "https://www.epam.com/",
     logo: "/images/logos/epam.svg",
     description: {
       de: "Globales Technologieunternehmen mit Schwerpunkt auf Softwareentwicklung, Informationsdiensten und Beratung.",
@@ -150,6 +194,7 @@ export const experience: Experience[] = [
   },
   {
     company: "EPAM",
+    url: "https://www.epam.com/",
     logo: "/images/logos/epam.svg",
     description: {
       de: "Globales Technologieunternehmen mit Schwerpunkt auf Softwareentwicklung, Informationsdiensten und Beratung.",
@@ -192,6 +237,7 @@ export const experience: Experience[] = [
   },
   {
     company: "TechWings",
+    url: "https://techwings.com/",
     logo: "/images/logos/techwings.svg",
     description: {
       de: "Design und Entwicklung von Webdiensten und mobilen Anwendungen für Immobilien, Finanzen, Bildung, Logistik und E-Commerce.",
