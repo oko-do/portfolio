@@ -35,7 +35,7 @@ export default function Hero() {
   const locale = useLocale() as Locale;
 
   return (
-    <section className="min-h-[90vh] flex flex-col justify-center px-6 md:px-8 lg:px-12 py-20">
+    <section className="px-6 pt-12 pb-8 md:px-8 lg:px-12 lg:pt-[clamp(2rem,5svh,4rem)]">
       <div className="flex flex-col lg:flex-row items-start gap-12 lg:gap-20">
         <motion.div
           variants={containerVariants}
@@ -102,7 +102,7 @@ export default function Hero() {
           <img
             src="/images/photo.png"
             alt={about.name[locale]}
-            className="w-[467px] h-[624px] object-cover rounded-2xl"
+            className="h-[min(624px,62svh)] w-auto aspect-[467/624] object-cover rounded-2xl"
           />
         </motion.div>
       </div>

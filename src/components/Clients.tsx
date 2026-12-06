@@ -6,6 +6,7 @@ import { clients } from "@/lib/portfolio-data";
 import { FadeIn } from "./FadeIn";
 
 const BASE_SPEED = 0.3; // px per frame
+const DRAG_THRESHOLD = 6; // px
 
 // Manually shuffled rows — different order per row to hide repeats
 const byName = Object.fromEntries(clients.map((c) => [c.name, c]));
@@ -14,74 +15,81 @@ const row1 = [byName["Google"], byName["Bacardi"], byName["ADNOC"], byName["Cour
 interface MarqueeRowProps {
   items: typeof clients;
   direction?: "left" | "right";
-  dragVelocityRef: React.RefObject<number>;
 }
 
-function MarqueeRow({ items, direction = "left", dragVelocityRef }: MarqueeRowProps) {
+function MarqueeRow({ items, direction = "left" }: MarqueeRowProps) {
   const tripled = [...items, ...items, ...items];
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
   const velocityRef = useRef(direction === "left" ? BASE_SPEED : -BASE_SPEED);
-  const isDraggingRef = useRef(false);
+  const activePointerRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
   const lastPointerXRef = useRef(0);
   const localDragVelocityRef = useRef(0);
   const lastDragTimeRef = useRef(0);
-  const rafRef = useRef<number>(0);
 
   const baseSpeed = direction === "left" ? BASE_SPEED : -BASE_SPEED;
 
-  const animate = useCallback(() => {
+  useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    let frame: number;
 
-    const thirdWidth = track.scrollWidth / 3;
+    const animate = function tick() {
+      const thirdWidth = track.scrollWidth / 3;
 
-    if (!isDraggingRef.current) {
-      if (Math.abs(localDragVelocityRef.current) > 0.1) {
-        velocityRef.current = localDragVelocityRef.current;
-        localDragVelocityRef.current *= 0.95;
-      } else {
-        localDragVelocityRef.current = 0;
-        velocityRef.current += (baseSpeed - velocityRef.current) * 0.02;
+      if (activePointerRef.current === null) {
+        if (Math.abs(localDragVelocityRef.current) > 0.1) {
+          velocityRef.current = localDragVelocityRef.current;
+          localDragVelocityRef.current *= 0.95;
+        } else {
+          localDragVelocityRef.current = 0;
+          velocityRef.current += (baseSpeed - velocityRef.current) * 0.02;
+        }
       }
-    }
 
-    offsetRef.current += velocityRef.current;
+      offsetRef.current += velocityRef.current;
 
-    // Seamless loop
-    if (offsetRef.current >= thirdWidth) {
-      offsetRef.current -= thirdWidth;
-    } else if (offsetRef.current < 0) {
-      offsetRef.current += thirdWidth;
-    }
+      // Seamless loop
+      if (offsetRef.current >= thirdWidth) {
+        offsetRef.current -= thirdWidth;
+      } else if (offsetRef.current < 0) {
+        offsetRef.current += thirdWidth;
+      }
 
-    track.style.transform = `translateX(${-offsetRef.current}px)`;
-    rafRef.current = requestAnimationFrame(animate);
+      track.style.transform = `translateX(${-offsetRef.current}px)`;
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
   }, [baseSpeed]);
 
-  // Start animation immediately on mount
-  useEffect(() => {
-    rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [animate]);
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || activePointerRef.current !== null) return;
 
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    isDraggingRef.current = true;
+    activePointerRef.current = e.pointerId;
+    didDragRef.current = false;
     lastPointerXRef.current = e.clientX;
     lastDragTimeRef.current = Date.now();
     localDragVelocityRef.current = 0;
     velocityRef.current = 0;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }, []);
 
-  const handlePointerMove = useCallback((e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return;
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
     const dx = lastPointerXRef.current - e.clientX;
     const now = Date.now();
+    if (!didDragRef.current) {
+      if (Math.abs(dx) < DRAG_THRESHOLD) return;
+      didDragRef.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+
     const dt = now - lastDragTimeRef.current;
 
     if (dt > 0) {
-      localDragVelocityRef.current = (dx / Math.max(dt, 1)) * 16;
+      localDragVelocityRef.current = (dx / dt) * 16;
     }
 
     offsetRef.current += dx;
@@ -89,8 +97,10 @@ function MarqueeRow({ items, direction = "left", dragVelocityRef }: MarqueeRowPr
     lastDragTimeRef.current = now;
   }, []);
 
-  const handlePointerUp = useCallback(() => {
-    isDraggingRef.current = false;
+  const endPointer = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerRef.current === e.pointerId) {
+      activePointerRef.current = null;
+    }
   }, []);
 
   return (
@@ -98,8 +108,17 @@ function MarqueeRow({ items, direction = "left", dragVelocityRef }: MarqueeRowPr
       className="relative select-none touch-pan-y"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerUp={endPointer}
+      onPointerCancel={endPointer}
+      onPointerLeave={(e) => {
+        if (!didDragRef.current) endPointer(e);
+      }}
+      onLostPointerCapture={(e) => {
+        if (e.target === e.currentTarget) endPointer(e);
+      }}
+      onClickCapture={(e) => {
+        if (e.detail > 0 && didDragRef.current) e.preventDefault();
+      }}
     >
       <div
         ref={trackRef}
@@ -114,11 +133,6 @@ function MarqueeRow({ items, direction = "left", dragVelocityRef }: MarqueeRowPr
             rel="noopener noreferrer"
             className="group flex items-center justify-center shrink-0 px-4 md:px-12"
             draggable={false}
-            onClick={(e) => {
-              if (Math.abs(dragVelocityRef.current) > 0.5 || Math.abs(localDragVelocityRef.current) > 0.5) {
-                e.preventDefault();
-              }
-            }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -138,7 +152,6 @@ function MarqueeRow({ items, direction = "left", dragVelocityRef }: MarqueeRowPr
 
 export default function Clients() {
   const t = useTranslations("Clients");
-  const dragVelocityRef = useRef(0);
 
   return (
     <section
@@ -160,7 +173,7 @@ export default function Clients() {
           <div className="absolute right-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
 
           <div className="flex flex-col gap-4 md:gap-6">
-            <MarqueeRow items={row1} direction="left" dragVelocityRef={dragVelocityRef} />
+            <MarqueeRow items={row1} direction="left" />
           </div>
         </div>
       </FadeIn>

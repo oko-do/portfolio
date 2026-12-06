@@ -60,18 +60,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = (await import(`../../../messages/${locale}.json`)).default;
 
   return (
-    <html lang={locale} className="dark" suppressHydrationWarning>
-      <head>
-        <Script id="portfolio-theme" strategy="beforeInteractive">
-          {`
-            try {
-              if (localStorage.getItem("portfolio-theme") === "light") {
-                document.documentElement.classList.remove("dark");
-              }
-            } catch {}
-          `}
-        </Script>
-      </head>
+    <html lang={locale} className="dark">
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen flex flex-col bg-background text-foreground`}
       >

@@ -13,7 +13,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="px-6 md:px-8 lg:px-12 py-20 border-t border-border"
+      className="px-6 pt-8 pb-20 md:px-8 lg:px-12 border-t border-border"
     >
       <div>
         <FadeIn>

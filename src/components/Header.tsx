@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { Menu, Moon, Sun, X } from "lucide-react";
@@ -22,6 +22,17 @@ export default function Header() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isHome = pathname === "/";
+
+  useLayoutEffect(() => {
+    try {
+      const theme = localStorage.getItem("portfolio-theme");
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      }
+    } catch {
+      // Keep the current theme when storage is unavailable.
+    }
+  }, [locale]);
 
   useEffect(() => {
     if (mobileMenuOpen) {
