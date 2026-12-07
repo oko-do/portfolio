@@ -98,9 +98,8 @@ export default function Hero() {
           transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] as [number, number, number, number], delay: 0.3 }}
           className="hidden lg:block shrink-0"
         >
-          {/* Replace /images/photo.jpg with your actual photo */}
           <img
-            src="/images/photo.png"
+            src="/images/bw_photo_studio.jpg"
             alt={about.name[locale]}
             className="h-[min(624px,62svh)] w-auto aspect-[467/624] object-cover rounded-2xl"
           />
