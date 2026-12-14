@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://okodo.work"),
   title: "Konstantin Dolgov | Senior Product Designer",
   description:
     "Senior+ / Lead Product Designer based in Hamburg, Germany. Specializing in enterprise UX, design systems, and complex B2B products for clients like Huawei, Google, and ADNOC.",

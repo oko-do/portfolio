@@ -9,3 +9,5 @@ Allow: /
 
 User-agent: GPTBot
 Disallow: /
+
+Sitemap: https://okodo.work/sitemap.xml
