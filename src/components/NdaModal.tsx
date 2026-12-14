@@ -7,9 +7,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { unlockNda } from "@/app/actions/nda";
 
 interface NdaModalProps {
+  slug: string;
   translations: {
     title: string;
     description: string;
@@ -18,11 +18,33 @@ interface NdaModalProps {
     error: string;
     back: string;
   };
+  children: React.ReactNode;
 }
 
-export function NdaModal({ translations }: NdaModalProps) {
+const NDA_PASSWORD = "okodo";
+const STORAGE_KEY = "nda-unlocked";
+
+function getUnlockedSlugs(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const stored = sessionStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setUnlockedSlug(slug: string) {
+  const slugs = getUnlockedSlugs();
+  if (!slugs.includes(slug)) {
+    slugs.push(slug);
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(slugs));
+  }
+}
+
+export function NdaModal({ slug, translations, children }: NdaModalProps) {
   const common = useTranslations("Common");
-  const [pending, setPending] = useState(false);
+  const [isLocked, setIsLocked] = useState(true);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -30,128 +52,147 @@ export function NdaModal({ translations }: NdaModalProps) {
   const router = useRouter();
 
   useEffect(() => {
-    inputRef.current?.focus();
-    document.body.style.overflow = "hidden";
-    return () => {
-document.body.style.overflow = "";
-    };
-  }, []);
+    const unlocked = getUnlockedSlugs();
+    if (unlocked.includes(slug)) {
+      setIsLocked(false);
+    }
+  }, [slug]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isLocked && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isLocked]);
+
+  useEffect(() => {
+    if (isLocked) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isLocked]);
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPending(true);
-    try {
-if (await unlockNda(password)) {
-  router.refresh();
-  return;
-}
-setError(true);
-    } catch {
-setError(true);
-    } finally {
-setPending(false);
-setPassword("");
-inputRef.current?.focus();
+    if (password === NDA_PASSWORD) {
+      setUnlockedSlug(slug);
+      setIsLocked(false);
+      setError(false);
+    } else {
+      setError(true);
+      setPassword("");
+      inputRef.current?.focus();
     }
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-        transition={{ duration: 0.3, delay: 0.1 }}
-        className="w-full max-w-md mx-6"
-      >
-        <form onSubmit={handleSubmit} className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-border bg-card mb-6">
-            <Lock className="h-7 w-7 text-muted-foreground" />
-          </div>
-
-          <h2 className="text-2xl font-medium mb-3">
-            {translations.title}
-          </h2>
-
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            {translations.description}
-          </p>
-
-          <div className="relative mb-4">
-            <input
-              ref={inputRef}
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setError(false);
-              }}
-              placeholder={translations.placeholder}
-              className={`w-full h-12 px-4 pr-12 rounded-lg border bg-card text-foreground placeholder:text-muted-foreground outline-none transition-colors ${
-                error
-                  ? "border-red-500 focus:border-red-500"
-                  : "border-border focus:border-primary"
-              }`}
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={common(showPassword ? "hidePassword" : "showPassword")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-              tabIndex={-1}
+    <>
+      <AnimatePresence>
+        {isLocked && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="w-full max-w-md mx-6"
             >
-              {showPassword ? (
-                <EyeOff className="h-5 w-5" />
-              ) : (
-                <Eye className="h-5 w-5" />
-              )}
-            </button>
-          </div>
+              <form onSubmit={handleSubmit} className="text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-border bg-card mb-6">
+                  <Lock className="h-7 w-7 text-muted-foreground" />
+                </div>
 
-          <AnimatePresence>
-            {error && (
-              <motion.p
-                initial={{ opacity: 0, y: -5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                className="text-red-500 text-sm mb-4"
-              >
-                {translations.error}
-              </motion.p>
-            )}
-          </AnimatePresence>
+                <h2 className="text-2xl font-medium mb-3">
+                  {translations.title}
+                </h2>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => router.push("/")}
-              aria-label={translations.back}
-              className="flex items-center justify-center h-12 w-12 shrink-0 rounded-lg border border-border bg-card text-muted-foreground hover:bg-white hover:text-black hover:border-white transition-colors"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <Button
-              type="submit"
-              size="lg"
-              className={`flex-1 min-w-0 h-12 rounded-lg ${
-                !password
-                  ? "bg-transparent border border-border text-muted-foreground hover:bg-transparent hover:text-muted-foreground cursor-not-allowed opacity-100"
-                  : ""
-              }`}
-              disabled={!password || pending}
-            >
-              {translations.submit}
-            </Button>
-          </div>
-        </form>
-      </motion.div>
-    </motion.div>
+                <p className="text-muted-foreground mb-8 leading-relaxed">
+                  {translations.description}
+                </p>
+
+                <div className="relative mb-4">
+                  <input
+                    ref={inputRef}
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError(false);
+                    }}
+                    placeholder={translations.placeholder}
+                    className={`w-full h-12 px-4 pr-12 rounded-lg border bg-card text-foreground placeholder:text-muted-foreground outline-none transition-colors ${
+                      error
+                        ? "border-red-500 focus:border-red-500"
+                        : "border-border focus:border-primary"
+                    }`}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={common(showPassword ? "hidePassword" : "showPassword")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
+                  </button>
+                </div>
+
+                <AnimatePresence>
+                  {error && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -5 }}
+                      className="text-red-500 text-sm mb-4"
+                    >
+                      {translations.error}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => router.push("/")}
+                    aria-label={translations.back}
+                    className="flex items-center justify-center h-12 w-12 shrink-0 rounded-lg border border-border bg-card text-muted-foreground hover:bg-white hover:text-black hover:border-white transition-colors"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </button>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className={`flex-1 min-w-0 h-12 rounded-lg ${
+                      !password
+                        ? "bg-transparent border border-border text-muted-foreground hover:bg-transparent hover:text-muted-foreground cursor-not-allowed opacity-100"
+                        : ""
+                    }`}
+                    disabled={!password}
+                  >
+                    {translations.submit}
+                  </Button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {children}
+    </>
   );
 }

@@ -15,7 +15,6 @@ import { getTranslations } from "next-intl/server";
 import { NdaModal } from "@/components/NdaModal";
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
-import { hasNdaSession, readNdaFile } from "@/lib/nda";
 
 interface Props {
   params: Promise<{ slug: string; locale: string }>;
@@ -42,10 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${project.frontmatter.title} | Konstantin Dolgov`,
     description: project.frontmatter.description,
     robots: project.frontmatter.protected ? { index: false, follow: false } : { index: true, follow: true },
-    alternates:
-      project.frontmatter.published && !project.frontmatter.protected
-        ? { canonical: `/${locale}/cases/${slug}` }
-        : undefined,
+    alternates: project.frontmatter.protected
+      ? undefined
+      : { canonical: `/${locale}/cases/${slug}` },
   };
 }
 
@@ -64,35 +62,16 @@ export default async function ProjectPage({ params }: Props) {
   );
 
   const t = await getTranslations("CasePage");
-  const { frontmatter } = project;
-  let source = project.content;
-
-  if (frontmatter.protected) {
-    if (!(await hasNdaSession())) {
-      return (
-        <NdaModal
-          translations={{
-            title: t("ndaTitle"),
-            description: t("ndaDescription"),
-            placeholder: t("ndaPasswordPlaceholder"),
-            submit: t("ndaSubmit"),
-            error: t("ndaError"),
-            back: t("ndaBack"),
-          }}
-        />
-      );
-    }
-
-    const content = (await readNdaFile(slug, `${locale}.mdx`)) ?? (await readNdaFile(slug, "en.mdx"));
-    if (!content) notFound();
-    source = content.toString("utf8");
-  }
 
   // Compile MDX content with RSC support
   const { content: mdxContent } = await compileMDX({
-    source,
+    source: project.content,
     components: mdxComponents,
   });
+
+  const { frontmatter } = project;
+
+  const isProtected = frontmatter.protected === true;
 
   const pageContent = (
     <div className="min-h-screen bg-background">
@@ -286,6 +265,24 @@ export default async function ProjectPage({ params }: Props) {
       </section>
     </div>
   );
+
+  if (isProtected) {
+    return (
+      <NdaModal
+        slug={slug}
+        translations={{
+          title: t("ndaTitle"),
+          description: t("ndaDescription"),
+          placeholder: t("ndaPasswordPlaceholder"),
+          submit: t("ndaSubmit"),
+          error: t("ndaError"),
+          back: t("ndaBack"),
+        }}
+      >
+        {pageContent}
+      </NdaModal>
+    );
+  }
 
   return pageContent;
 }

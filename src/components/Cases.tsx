@@ -15,7 +15,7 @@ export default async function Cases() {
     tags: p.frontmatter.tags,
     year: p.frontmatter.year,
     gradient: p.frontmatter.gradient,
-    coverImage: p.frontmatter.protected ? undefined : p.frontmatter.coverImage,
+    coverImage: p.frontmatter.coverImage,
     coverPosition: p.frontmatter.coverPosition,
     award: p.frontmatter.award,
     protected: p.frontmatter.protected,
