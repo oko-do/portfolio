@@ -101,7 +101,7 @@ export default function Hero() {
           <img
             src="/images/bw_photo_studio.jpg"
             alt={about.name[locale]}
-            className="h-[min(624px,62svh)] w-auto aspect-[467/624] object-cover rounded-2xl"
+            className="h-[min(468px,46.5svh)] w-auto aspect-[467/624] object-cover rounded-2xl"
           />
         </motion.div>
       </div>
