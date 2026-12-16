@@ -1,12 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { track } from "@vercel/analytics";
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { CaseAnalytics } from "./CaseAnalytics";
 
 interface NdaModalProps {
   slug: string;
@@ -44,6 +46,7 @@ function setUnlockedSlug(slug: string) {
 
 export function NdaModal({ slug, translations, children }: NdaModalProps) {
   const common = useTranslations("Common");
+  const locale = useLocale();
   const [isLocked, setIsLocked] = useState(true);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
@@ -77,11 +80,16 @@ export function NdaModal({ slug, translations, children }: NdaModalProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!password) return;
+    const properties = { case_slug: slug, locale };
+    track("password_entered", properties);
     if (password === NDA_PASSWORD) {
       setUnlockedSlug(slug);
       setIsLocked(false);
       setError(false);
+      track("password_success", properties);
     } else {
+      track("password_failed", properties);
       setError(true);
       setPassword("");
       inputRef.current?.focus();
@@ -192,7 +200,9 @@ export function NdaModal({ slug, translations, children }: NdaModalProps) {
         )}
       </AnimatePresence>
 
-      {children}
+      <CaseAnalytics key={slug} slug={slug} canRead={!isLocked}>
+        {children}
+      </CaseAnalytics>
     </>
   );
 }

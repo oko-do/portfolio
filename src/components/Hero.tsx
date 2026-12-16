@@ -8,6 +8,7 @@ import { ArrowDown, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { about } from "@/lib/portfolio-data";
 import { useLocale } from "next-intl";
+import { AnalyticsLink } from "./AnalyticsLink";
 
 const containerVariants = {
   hidden: {},
@@ -80,14 +81,16 @@ export default function Hero() {
             </Button>
 
             <Button variant="outline" size="lg" asChild>
-              <a
+              <AnalyticsLink
+                event="resume_downloaded"
+                placement="hero"
                 href={about.cvLink[locale]}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <FileText className="h-4 w-4" />
                 {t("downloadCV")}
-              </a>
+              </AnalyticsLink>
             </Button>
           </motion.div>
         </motion.div>

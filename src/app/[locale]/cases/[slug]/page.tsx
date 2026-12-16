@@ -13,6 +13,8 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import { NdaModal } from "@/components/NdaModal";
+import { CaseAnalytics } from "@/components/CaseAnalytics";
+import { AnalyticsLink } from "@/components/AnalyticsLink";
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 
@@ -196,7 +198,7 @@ export default async function ProjectPage({ params }: Props) {
       </section>
 
       {/* MDX Content */}
-      <section className="px-6 md:px-12 lg:px-24 py-12 border-t border-border">
+      <section data-case-article className="px-6 md:px-12 lg:px-24 py-12 border-t border-border">
         <div className="max-w-4xl">{mdxContent}</div>
       </section>
 
@@ -252,10 +254,10 @@ export default async function ProjectPage({ params }: Props) {
           <p className="text-muted-foreground mb-8">{t("contactCta")}</p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button asChild size="lg">
-              <a href="mailto:kons.dolgov@gmail.com">
+              <AnalyticsLink event="contact_clicked" channel="email" href="mailto:kons.dolgov@gmail.com">
                 {t("contactButton")}
                 <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
+              </AnalyticsLink>
             </Button>
             <Button variant="outline" size="lg" asChild>
               <Link href="/#projects">{t("viewMoreProjects")}</Link>
@@ -269,6 +271,7 @@ export default async function ProjectPage({ params }: Props) {
   if (isProtected) {
     return (
       <NdaModal
+        key={slug}
         slug={slug}
         translations={{
           title: t("ndaTitle"),
@@ -284,5 +287,5 @@ export default async function ProjectPage({ params }: Props) {
     );
   }
 
-  return pageContent;
+  return <CaseAnalytics key={slug} slug={slug}>{pageContent}</CaseAnalytics>;
 }
